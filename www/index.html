@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pogoda Posada i Radom</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#efeef3">
+<link rel="icon" href="ikona.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#efeef3;--k:#fff;--ink:#17141d;--mut:#696474;--lin:#e8e6ee;--pas:#f4f3f8;--T:#c9184a;--R:#4a7bf0;--D:#0a8f74;--r:28px;--tecza:linear-gradient(100deg,#7fb0ff,#b8a1ff 38%,#ff9ec4 70%,#ffc08f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 500px at 85% -120px,#fff 0,#fff0 70%),var(--bg);background-color:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p,ul{margin:0}h2{font-size:19px;line-height:1.2;font-weight:600;letter-spacing:-.01em}h3{font-size:16px;font-weight:600}
+.w{max-width:1120px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 16px;border-radius:99px}
+:focus-visible{outline:3px solid var(--R);outline-offset:2px}
+header{padding-top:calc(14px + env(safe-area-inset-top,0px))}header .w{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:24px;font-weight:600;letter-spacing:-.03em;flex:1}
+.seg{display:flex;background:var(--pas);border-radius:99px;padding:4px;width:max-content;max-width:100%}.seg button{min-height:44px;font-weight:500;font-size:15px;color:var(--mut);transition:background .2s,color .2s}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}header .seg{background:var(--k)}
+#odswiez{background:var(--k);width:52px;height:52px;padding:0;display:grid;place-items:center}#odswiez svg{width:20px;height:20px}#odswiez:disabled svg{animation:kr 1s linear infinite}@keyframes kr{to{transform:rotate(1turn)}}
+nav{position:fixed;inset:auto 0 calc(14px + env(safe-area-inset-bottom,0px));z-index:5;pointer-events:none}
+nav div{display:flex;width:min(480px,calc(100% - 20px));margin:auto;background:#fffffff2;border-radius:99px;padding:5px;box-shadow:0 10px 34px #2a1f4a2e;pointer-events:auto}
+nav a{flex:1 1 auto;text-align:center;padding:15px 0;text-decoration:none;color:var(--mut);font-weight:500;font-size:14px;border-radius:99px}nav a[aria-current]{background:var(--ink);color:#fff}
+section{display:none;padding-block:14px 6px}section.on{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.k{background:var(--k);border-radius:var(--r);padding:20px;box-shadow:0 1px 2px #2a1f4a0a}.k>*+*{margin-top:12px}.k>h2+.m{margin-top:4px}
+.m,small{color:var(--mut);font-size:14px}
+#blad:not(:empty){padding-top:12px}#blad div{background:#fff3cf;border-radius:20px;padding:12px 18px;font-size:15px}#blad div+div{margin-top:8px}
+/* burza */
+#werdykt{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;border-radius:var(--r);padding:16px 20px;background:var(--k);line-height:1.4}
+#werdykt b{display:block;font-size:18px;font-weight:600;line-height:1.25}#werdykt i{width:12px;height:12px;border-radius:9px;background:#2fb48c;box-shadow:0 0 0 6px #2fb48c26;margin:6px}#werdykt em{font-style:normal;font-size:22px;color:var(--mut)}
+#werdykt[data-p="-1"] i{background:#a8a3b5;box-shadow:0 0 0 6px #a8a3b526}
+#werdykt[data-p="2"]{background:linear-gradient(110deg,#ffe08a,#ffc08f)}#werdykt[data-p="2"] i{background:var(--ink);box-shadow:0 0 0 6px #0001}
+#werdykt[data-p="3"],#werdykt[data-p="4"]{background:linear-gradient(110deg,#a30f3b,#d6215a);color:#fff}#werdykt[data-p="3"] i,#werdykt[data-p="4"] i{background:#fff;box-shadow:0 0 0 6px #fff4}#werdykt[data-p="3"] em,#werdykt[data-p="4"] em{color:#fff}#werdykt[data-p="2"] em{color:var(--ink)}
+/* teraz */
+#glowna{position:relative;overflow:hidden;padding:22px 20px 18px}#bryla{position:absolute;right:-22px;top:-6px;width:min(62%,280px);aspect-ratio:1}
+#glowna .stan{font-weight:500;color:var(--mut)}.big{font-size:clamp(84px,25vw,120px);font-weight:500;line-height:1;letter-spacing:-.06em;margin:22px 0 4px -4px;position:relative}
+#glowna p{position:relative}.kaf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;position:relative}.kaf div{background:var(--pas);border-radius:18px;padding:11px 12px}.kaf b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}.kaf span{font-size:13px;color:var(--mut)}
+/* synteza */
+#synt::after{content:"";display:block;clear:both}#synt .p{font-size:18px;line-height:1.45;letter-spacing:-.01em}#ring{width:104px;height:104px;float:right;margin:-4px -4px 4px 12px}#ring text{font:600 23px Onest,sans-serif;fill:var(--ink)}#ring .s{font:400 13px Onest,sans-serif;fill:var(--mut)}
+#synt .dol{display:flex;flex-wrap:wrap;gap:8px}.tag{background:var(--pas);border-radius:99px;padding:7px 14px;font-size:14px}.tag.u{background:#ffe9c9}
+/* godziny */
+.pasmo{display:flex;overflow-x:auto;gap:4px;margin-inline:-20px;padding:0 16px 4px;scrollbar-width:none}.pasmo>div{flex:0 0 60px;text-align:center;font-size:14px}.pasmo svg.ik{width:34px;height:34px;margin:4px auto}.pasmo .sl{height:92px;display:flex;align-items:flex-end;justify-content:center}.pasmo .sl i{width:14px;border-radius:9px;background:linear-gradient(#c9184a,#ff9ec4 60%,#b8a1ff)}.pasmo b{display:block;font-weight:600;font-size:16px;margin-bottom:3px}.pasmo small{display:block;font-size:13px;white-space:nowrap}.pasmo .o{color:#2f5fd0;font-weight:600}
+svg.ik{display:block;flex:none}.st{display:inline-block;font-style:normal;font-weight:700}
+/* gleba: stos kart */
+#gleba{padding:0;background:none;box-shadow:none}.war{border-radius:28px;padding:16px 22px 40px;margin-top:-26px;display:flex;justify-content:space-between;align-items:center}.war b{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1}.war small{display:block;color:inherit;opacity:.78}
+.war:nth-child(1){margin:0;background:linear-gradient(105deg,#c9f0d4,#9fdcc4)}.war:nth-child(2){background:linear-gradient(105deg,#ffe0c0,#ffc39b)}.war:nth-child(3){background:linear-gradient(105deg,#f4b795,#e39a86)}.war:nth-child(4){background:linear-gradient(105deg,#a8645c,#7d4553);color:#fff;padding-bottom:18px}
+.wiatr{display:grid;grid-template-columns:152px 1fr;gap:16px;align-items:center}#roza{height:152px}.wi{font-size:21px;line-height:1.2;display:block;margin-bottom:4px;font-weight:600;letter-spacing:-.02em}
+.dzien{display:grid;grid-template-columns:38px 100px 1fr 74px;gap:10px;align-items:center;padding:10px;margin-inline:-10px;border-radius:18px}.dzien.we{background:var(--pas)}.dzien svg.ik{width:36px;height:36px}.dzien b{display:block;font-weight:600}.dzien .o{text-align:right}.dzien.b{grid-template-columns:104px 1fr 96px}
+.pasek{height:10px;border-radius:9px;background:var(--lin);position:relative;margin:5px 0;overflow:hidden}.pasek i,.pasek u{position:absolute;inset-block:0;border-radius:9px}.pasek i{background:var(--tecza)}.pasek u{background:#d9d2ee}
+.al{list-style:none;padding:0}.al li{padding:12px 16px;border-radius:18px;background:var(--pas);margin-top:8px}.al b{display:block;font-weight:600}
+svg.w1{display:block;width:100%;height:200px;touch-action:pan-y}svg text{font:13px Onest,sans-serif;fill:var(--mut)}
+.kl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}.kl i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}.odczyt{background:var(--pas);border-radius:18px;padding:11px 15px;font-size:14px;min-height:64px}
+#mapa{display:block;width:100%;aspect-ratio:1;max-height:74vh;border-radius:22px;background:#f6f5fa}
+.scroll .seg{max-width:none}.scroll .seg button{flex:none;padding:0 14px}.scroll{overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:right;padding:10px 4px;border-top:1px solid var(--lin)}tr:first-child th{border:0}th:first-child,td:first-child{text-align:left;padding-left:0}th{color:var(--mut);font-size:13px;font-weight:500}td{font-weight:500}.nw{white-space:nowrap}td small{display:block;font-size:13px;font-weight:400}
+.udz{display:block;height:6px;border-radius:5px;background:var(--lin);margin-top:6px;overflow:hidden;max-width:130px}.udz i{display:block;height:100%;border-radius:5px;background:var(--tecza)}
+.siatka{display:grid;grid-template-columns:1fr 1fr;gap:8px}.siatka div{background:var(--pas);border-radius:20px;padding:14px 16px}.siatka b{display:block;font-size:27px;font-weight:600;letter-spacing:-.03em}.siatka span{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}.btn{background:var(--pas);color:var(--ink);font-weight:500;font-size:15px}.btn.cz{background:var(--ink);color:#fff}
+#chowaj{background:linear-gradient(120deg,#ffe9ef,#ffe9d3)}#chowaj ul{margin-top:8px;padding-left:20px}
+footer{padding-block:20px;font-size:13px;color:var(--mut)}footer a{color:inherit}
+@media(max-width:400px){header button{padding:0 11px}h1{font-size:20px}.kaf{grid-template-columns:1fr 1fr}.dzien{grid-template-columns:32px 92px 1fr 62px;gap:8px}.dzien b{font-size:15px;letter-spacing:-.02em}.wiatr{grid-template-columns:128px 1fr}#roza{height:128px}}
+@media(min-width:820px){section.on{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sz{grid-column:1/-1}.kol{display:grid;gap:14px}#mapa{max-height:640px}}
+@media(max-width:819px){.kol{display:contents}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Pogoda</h1><div class="seg" id="miejsca"></div><button id="odswiez" aria-label="Odśwież dane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></svg></button></div></header>
+<div id="blad" class="w" role="status"></div>
+<main class="w">
+<section id="teraz">
+  <button id="werdykt" class="sz"><i></i><span></span><em aria-hidden="true">›</em></button>
+  <div class="kol">
+    <div class="k" id="glowna"><canvas id="bryla" aria-hidden="true"></canvas><div id="glTresc"></div></div>
+    <div class="k" id="synt"></div>
+    <div class="k"><h2>Najbliższe 24 godziny</h2><div class="pasmo" id="pasmo" tabindex="0" aria-label="Prognoza godzinowa"></div></div>
+    <div class="k"><h2>Wiatr teraz</h2><div class="wiatr"><svg id="roza" viewBox="0 0 160 160" role="img" aria-label="Kierunek wiatru"></svg><div id="wiatrO"></div></div></div>
+  </div>
+  <div class="kol">
+    <div class="k" id="gleba"></div>
+    <div class="k"><h2>Na co uważać</h2><ul class="al" id="alerty"></ul></div>
+    <div class="k"><h2>Najbliższe dni</h2><p class="m">Kolorowy pasek to prognoza, szary to skrajne modele. Wiatr w km/h: średni i w porywach.</p><div id="dni"></div></div>
+  </div>
+</section>
+<section id="prognoza">
+  <div class="k"><h2>Temperatura</h2><div class="seg" id="zakres"></div><div class="kl"><span><i style="background:var(--T)"></i>prognoza</span><span><i style="background:#f4c9d6;height:12px"></i>rozrzut modeli</span></div><svg class="w1" id="wT" role="img" aria-label="Temperatura godzinowa"></svg><p class="odczyt" id="odczyt" aria-live="polite"></p></div>
+  <div class="kol"><div class="k"><h2>Opad na godzinę</h2><svg class="w1" id="wO" role="img" aria-label="Opad godzinowy" style="height:140px"></svg></div>
+  <div class="k"><h2>Wiatr</h2><div class="kl"><span><i style="background:var(--T)"></i>porywy</span><span><i style="background:var(--R)"></i>średni</span><span>strzałki: dokąd wieje</span></div><svg class="w1" id="wW" role="img" aria-label="Wiatr średni, porywy i kierunek" style="height:170px"></svg></div></div>
+  <div class="k sz"><h2>Szczegóły dnia</h2><p class="m">Przy deszczu: ile modeli go widzi. Przy wietrze: średni i porywy na 10 m.</p><div class="scroll"><div class="seg" id="dzienGodz"></div></div><table id="tGodz"></table></div>
+</section>
+<section id="burze">
+  <div class="k"><h2 id="bT"></h2><p id="bO"></p><canvas id="mapa" role="img" aria-label="Mapa radaru i wyładowań"></canvas><div class="seg" id="zoom"></div><p class="m" id="zrodla"></p></div>
+  <div class="kol"><div class="k" id="chowaj"></div>
+  <div class="k" id="powiad" hidden></div>
+  <div class="k"><h2>Burze i ulewy w okolicy</h2><table id="kom"></table></div>
+  <div class="k"><h2>Szansa na burze według modeli</h2><div id="bDni"></div></div></div>
+</section>
+<section id="rolnik">
+  <div class="kol"><div class="k"><h2>Rosa i przymrozek przy gruncie</h2><p class="m">Rosa siada, gdy powierzchnia gruntu stygnie do punktu rosy. Zielone tło: godziny z rosą albo szronem.</p>
+  <div class="kl"><span><i style="background:var(--T)"></i>powierzchnia gruntu</span><span><i style="background:var(--D)"></i>punkt rosy</span></div><svg class="w1" id="wR" role="img" aria-label="Temperatura gruntu i punkt rosy"></svg><p class="odczyt" id="odczytR"></p><table id="tRosa"></table></div>
+  <div class="k"><h2>Choroby grzybowe</h2><p id="grzyb"></p></div></div>
+  <div class="kol"><div class="k"><h2>Woda w glebie</h2><div class="siatka" id="woda"></div><p id="wodaO" style="margin-top:12px"></p></div>
+  <div class="k"><h2>Czy gleba jest już ciepła</h2><p class="m" id="glOpis"></p><table id="tSiew"></table></div>
+  <div class="k"><h2>Kiedy podlewać gnojówką</h2><p class="m">Jasno, 8–25°C, słaby wiatr i co najmniej 6 godzin bez deszczu.</p><ul class="al" id="okna"></ul></div></div>
+</section>
+<section id="modele">
+  <div class="k"><h2>Z czego powstaje prognoza</h2><p id="mOpis"></p><div class="scroll"><div class="seg" id="dzienWyb"></div></div><table id="tMod"></table></div>
+  <div class="k"><h2>Jak łączę modele</h2><ul class="al"><li><b>Dokładniejsze ważą więcej</b>ECMWF i gęste modele europejskie mają większy udział niż globalne. Pasek pod nazwą pokazuje udział.</li><li><b>Skrajne głosy nie psują wyniku</b>Biorę ważoną medianę, więc jeden model z dziwną prognozą jej nie przesunie.</li><li><b>Wagi uczą się na pomiarach</b><span id="nauka"></span></li><li><b>Bez ICON-D2</b>Jego siatka kończy się na 20,3°E, czyli na zachód od Posady i Radomia.</li></ul></div>
+</section>
+</main>
+<footer class="w">Prognozy: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) z modeli służb krajowych. Pomiary i ostrzeżenia: IMGW-PIB, dane przetworzone. Zapas: MET Norway. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Wyładowania: <a href="https://www.blitzortung.org/">Blitzortung.org</a>, wyłącznie do użytku prywatnego. To pomoc, a nie system ostrzegania o zagrożeniu życia.</footer>
+<nav aria-label="Widoki"><div><a href="#teraz">Teraz</a><a href="#prognoza">Prognoza</a><a href="#burze">Burze</a><a href="#rolnik">Rolnik</a><a href="#modele">Modele</a></div></nav>
+<script src="logika.js"></script>
+<script src="zrodla.js"></script>
+<script src="bryla.js"></script>
+<script src="aplikacja.js"></script>
+</body>
+</html>

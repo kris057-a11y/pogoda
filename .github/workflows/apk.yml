@@ -1,0 +1,57 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testy logiki
+        run: node testy/logika.mjs
+      - name: Klucz podpisu
+        env:
+          HASLO_KLUCZA: ${{ secrets.HASLO_KLUCZA }}
+        run: |
+          # Stały klucz: plik zaszyfrowany hasłem z sekretu HASLO_KLUCZA. Bez sekretu klucz jest
+          # jednorazowy i następną wersję trzeba zainstalować po odinstalowaniu poprzedniej.
+          gen() { keytool -genkeypair -keystore "$1" -storetype PKCS12 -alias pogoda -keyalg RSA -keysize 3072 -validity 20000 -dname CN=Pogoda -storepass:env HASLO; }
+          if [ -n "$HASLO_KLUCZA" ]; then
+            [ ${#HASLO_KLUCZA} -ge 20 ] || { echo "::error::HASLO_KLUCZA musi mieć co najmniej 20 znaków"; exit 1; }
+            export HASLO="$HASLO_KLUCZA"
+            if [ ! -f android/klucz.p12 ]; then
+              gen android/klucz.p12
+              git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add android/klucz.p12; git commit -m "Stały klucz podpisu, zaszyfrowany hasłem"; git push
+            fi
+            echo "KLUCZ=android/klucz.p12" >> "$GITHUB_ENV"
+          else
+            export HASLO=$(openssl rand -hex 16); echo "::add-mask::$HASLO"
+            gen "$RUNNER_TEMP/k.p12"
+            echo "KLUCZ=$RUNNER_TEMP/k.p12" >> "$GITHUB_ENV"
+          fi
+          echo "HASLO=$HASLO" >> "$GITHUB_ENV"
+      - name: Budowanie
+        env:
+          WERSJA: ${{ github.run_number }}
+        run: android/buduj.sh
+      - name: Próba na emulatorze
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash testy/emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: emulator, path: build/emulator, if-no-files-found: ignore }
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.${{ github.run_number }}" build/pogoda.apk --target "$GITHUB_SHA" --title "Pogoda 1.${{ github.run_number }}" --notes "Pobierz pogoda.apk i otwórz na telefonie."
